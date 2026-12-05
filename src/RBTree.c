@@ -4,6 +4,15 @@
 
 // código tirado dos slides disponibilizados pelo professor
 
+
+void posOrdemExc(No *no, No *nil) {
+  if(no != nil) {
+    posOrdemExc(no->esq, nil);
+    posOrdemExc(no->dir, nil);
+    free(no);
+  }
+}
+
 void rot_esquerda(Arvore *a, No *x) {
   No *y = x->dir;
   x->dir = y->esq;
@@ -88,6 +97,13 @@ Arvore *criar_arvore() {
   a->nil->cor = PRETO;
   a->raiz = a->nil;
   return a;
+}
+
+void desalocarArvore(Arvore *a) {
+  if(a == NULL) return;
+  posOrdemExc(a->raiz, a->nil);
+  free(a->nil);
+  free(a);
 }
 
 No *buscar(Arvore *a, int k) {
