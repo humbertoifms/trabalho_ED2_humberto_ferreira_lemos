@@ -4,7 +4,7 @@
 
 // código tirado do material disponibilizado pelo professor
 
-void posOrdemExc(No *no, No *nil) {
+void posOrdemExc(NoRBT *no, NoRBT *nil) {
   if(no != nil) {
     posOrdemExc(no->esq, nil);
     posOrdemExc(no->dir, nil);
@@ -12,8 +12,8 @@ void posOrdemExc(No *no, No *nil) {
   }
 }
 
-void rot_esquerda(Arvore *a, No *x) {
-  No *y = x->dir;
+void rot_esquerda(Arvore *a, NoRBT *x) {
+  NoRBT *y = x->dir;
   x->dir = y->esq;
   if(y->esq != a->nil) {
     y->esq->pai = x;
@@ -30,8 +30,8 @@ void rot_esquerda(Arvore *a, No *x) {
   x->pai = y;
 }
 
-void rot_direita(Arvore *a, No *x) {
-  No *y = x->esq;
+void rot_direita(Arvore *a, NoRBT *x) {
+  NoRBT *y = x->esq;
   x->esq = y->dir;
   if(y->dir != a->nil) {
     y->dir->pai = x;
@@ -49,10 +49,10 @@ void rot_direita(Arvore *a, No *x) {
 }
 
 
-void corrigir_insercao(Arvore *a, No *z) {
+void corrigir_insercao(Arvore *a, NoRBT *z) {
   while(z->pai->cor == VERMELHO) {
     if(z->pai == z->pai->pai->esq) {
-      No *tio = z->pai->pai->dir;
+      NoRBT *tio = z->pai->pai->dir;
       if(tio->cor == VERMELHO) { // caso 1
         z->pai->cor = PRETO;
         tio->cor = PRETO;
@@ -68,7 +68,7 @@ void corrigir_insercao(Arvore *a, No *z) {
         rot_direita(a, z->pai->pai);
       }
     }else {
-      No *tio = z->pai->pai->esq;
+      NoRBT *tio = z->pai->pai->esq;
       if(tio->cor == VERMELHO) { // caso 1
         z->pai->cor = PRETO;
         tio->cor = PRETO;
@@ -77,11 +77,11 @@ void corrigir_insercao(Arvore *a, No *z) {
       }else {
         if(z == z->pai->esq) { // caso 2
           z = z->pai;
-          rot_esquerda(a, z);
+          rot_direita(a, z);
         }
         z->pai->cor = PRETO; // caso 3
         z->pai->pai->cor = VERMELHO;
-        rot_direita(a, z->pai->pai);
+        rot_esquerda(a, z->pai->pai);
       }
     }
   }
@@ -92,9 +92,12 @@ void corrigir_insercao(Arvore *a, No *z) {
 
 Arvore *criar_arvore() {
   Arvore *a = (Arvore *)malloc(sizeof(Arvore));
-  a->nil = (No *)malloc(sizeof(No));
+  a->nil = (NoRBT *)malloc(sizeof(NoRBT));
   a->nil->cor = PRETO;
   a->raiz = a->nil;
+  a->nil->dir = a->nil;
+  a->nil->esq = a->nil;
+  a->nil->pai = a->nil;
   return a;
 }
 
@@ -105,46 +108,48 @@ void desalocarArvore(Arvore *a) {
   free(a);
 }
 
-No *buscar(Arvore *a, int k) {
-  No *x = a->raiz;
-  while(x != a->nil && x->chave != k) {
-    x = (k < x->chave) ? x->esq : x->dir;
+NoRBT *buscarRB(Arvore *a, int k) {
+  NoRBT *x = a->raiz;
+  while(x != a->nil && x->posicao != k) {
+    x = (k < x->posicao) ? x->esq : x->dir;
   }
   return (x == a->nil) ? NULL : x;
 }
 
-void inserir(Arvore *a, int k) {
-  No *z = (No *)malloc(sizeof(No));
-  z->chave = k;
+void inserirRB(Arvore *a, int k) {
+  NoRBT *z = (NoRBT *)malloc(sizeof(NoRBT));
+  NoRBT *x = a->raiz;
+  NoRBT *y = a->nil;
+
+  z->posicao = k;
   z->cor = VERMELHO;
   z->esq = a->nil;
   z->dir = a->nil;
 
-  No *x = a->raiz;
-  int found = 0;
-  while(found != 1) {
-    if(z->chave < x->chave && x->esq != a->nil) {
+  while(x != a->nil) {
+    y = x;
+    if(z->posicao < x->posicao) {
       x = x->esq;
-    }else if(x->dir != a->nil) {
+    }else if(z->posicao > x->posicao ) {
       x = x->dir;
     }else {
-      found = 1;
+      // criar logica para no duplicado
     }
   }
 
-  z->pai = x;
+  z->pai = y;
   if(z->pai == a->nil) {
     a->raiz = z;
-  }else if(z->chave < x->chave) {
-    x->esq = z;
+  }else if(z->posicao < y->posicao) {
+    y->esq = z;
   }else {
-    x->dir = z;
+    y->dir = z;
   }
 
   corrigir_insercao(a, z);
 }
 
-No *minimo(Arvore *a, No *x) {
+NoRBT *minimo(Arvore *a, NoRBT *x) {
   while(x->esq != a->nil) {
     x = x->esq;
   }
@@ -152,10 +157,10 @@ No *minimo(Arvore *a, No *x) {
 }
 
 // Restaura as propriedades da Árvore Rubro-Negra após a remoção (RB-DELETE-FIXUP)
-void corrigir_remocao(Arvore *a, No *x) {
+void corrigir_remocao(Arvore *a, NoRBT *x) {
   while (x != a->raiz && x->cor == PRETO) {
     if (x == x->pai->esq) {
-      No *w = x->pai->dir; // w é o irmão de x 
+      NoRBT *w = x->pai->dir; // w é o irmão de x 
 
     // Caso 1: O irmão w é vermelho 
       if (w->cor == VERMELHO) {
@@ -187,7 +192,7 @@ void corrigir_remocao(Arvore *a, No *x) {
       }
     }else {
       // Espelhamento exato quando x é filho direito
-      No *w = x->pai->esq;
+      NoRBT *w = x->pai->esq;
 
       // Caso 1 (espelhado)
       if (w->cor == VERMELHO) {
@@ -222,7 +227,7 @@ void corrigir_remocao(Arvore *a, No *x) {
   x->cor = PRETO;
 }
 
-void rbTransplante(Arvore *a, No *vitima, No *troca) {
+void rbTransplante(Arvore *a, NoRBT *vitima, NoRBT *troca) {
   if (vitima->pai == a->nil) {
     a->raiz = troca;
   }else if(vitima == vitima->pai->esq) {
@@ -233,15 +238,15 @@ void rbTransplante(Arvore *a, No *vitima, No *troca) {
   troca->pai = vitima->pai;
 }
 
-// Remove o nó com a chave especificada da árvore (RB-DELETE)
-int removerArvore(Arvore *a, const void *chave) {
-  No *z = buscarNo(a, chave);
-  if(z == a->nil) {
+// Remove o nó com a posicao especificada da árvore (RB-DELETE)
+int removerArvore(Arvore *a, int chave) {
+  NoRBT *z = buscar(a, chave);
+  if(z == NULL || z == a->nil) {
       return 0;
   }
 
-  No *y = z;
-  No *x;
+  NoRBT *y = z;
+  NoRBT *x;
   Cor corOriginalY = y->cor;
 
   if(z->esq == a->nil) {
