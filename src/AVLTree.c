@@ -4,32 +4,32 @@
 
 // código tirado do material disponibilizado pelo professor
 
-int fatorBalanceamento(No *n) {
+int fatorBalanceamento(NoAVL *n) {
   if (n == NULL) return 0;
   return altura(n->esq) - altura(n->dir);
 }
 
-No *criarNo(int chave) {
-  No *novo = (No *) malloc(sizeof(No));
+NoAVL *criarNo(int tamanho) {
+  NoAVL *novo = (NoAVL *) malloc(sizeof(NoAVL));
   if (novo == NULL) {
     fprintf(stderr, "Sem memoria!\n");
     exit(EXIT_FAILURE);
   }
-  novo->chave = chave;
+  novo->tamanho = tamanho;
   novo->esq = NULL;
   novo->dir = NULL;
   novo->altura = 0; /* folha tem altura 0 */
   return novo;
 }
 
-void atualizarAltura(No *n) {
+void atualizarAltura(NoAVL *n) {
   n->altura = 1 + maior(altura(n->esq),
   altura(n->dir));
 }
 
-No *rotacaoDireita(No *y) {
-  No *x = y->esq; /* quem vai subir */
-  No *T2 = x->dir; /* a subarvore B */
+NoAVL *rotacaoDireita(NoAVL *y) {
+  NoAVL *x = y->esq; /* quem vai subir */
+  NoAVL *T2 = x->dir; /* a subarvore B */
   x->dir = y; /* y desce a direita de x */
   y->esq = T2; /* B muda de pai */
   atualizarAltura(y); /* PRIMEIRO o que desceu */
@@ -37,9 +37,9 @@ No *rotacaoDireita(No *y) {
   return x; /* x e a nova raiz */
 }
 
-No *rotacaoEsquerda(No *x) {
-  No *y = x->dir; /* quem vai subir */
-  No *T2 = y->esq; /* a subarvore B */
+NoAVL *rotacaoEsquerda(NoAVL *x) {
+  NoAVL *y = x->dir; /* quem vai subir */
+  NoAVL *T2 = y->esq; /* a subarvore B */
   y->esq = x; /* x desce a esquerda de y */
   x->dir = T2; /* B muda de pai */
   atualizarAltura(x); /* PRIMEIRO o que desceu */
@@ -47,7 +47,7 @@ No *rotacaoEsquerda(No *x) {
   return y; /* y e a nova raiz */
 }
 
-No *rebalancear(No *no)
+NoAVL *rebalancear(NoAVL *no)
 {
     atualizarAltura(no);
 
@@ -72,19 +72,19 @@ int maior(int a, int b) {
   return (a > b) ? a : b;
 }
 
-int altura(No *n) {
+int altura(NoAVL *n) {
   if (n == NULL) return -1; /* arvore vazia */
   return n->altura; /* so LE o campo: O(1) */
 }
 
-No *menorNo(No *no)
+NoAVL *menorNo(NoAVL *no)
 {
     while (no != NULL && no->esq != NULL)
         no = no->esq;
     return no;
 }
 
-void liberar(No *raiz)
+void liberar(NoAVL *raiz)
 {
     if(raiz == NULL) return;
     liberar(raiz->esq);
@@ -93,37 +93,49 @@ void liberar(No *raiz)
     return;
 }
 
-No *inserir(No *raiz, int chave) {
+NoAVL *inserirAVL(NoAVL *raiz, int tamanho) {
   if (raiz == NULL)
-    return criarNo(chave);
+    return criarNo(tamanho);
 
-  if (chave < raiz->chave)
-    raiz->esq = inserir(raiz->esq, chave);
-  else if (chave > raiz->chave)
-    raiz->dir = inserir(raiz->dir, chave);
+  if (tamanho < raiz->tamanho)
+    raiz->esq = inserir(raiz->esq, tamanho);
+  else if (tamanho > raiz->tamanho)
+    raiz->dir = inserir(raiz->dir, tamanho);
   else
     return raiz;
 
   return rebalancear(raiz);
 }
 
-No *remover(No *raiz, int chave)
+NoAVL *remover(NoAVL *raiz, int tamanho)
 {
     if(raiz == NULL) return NULL;
-    if(chave < raiz->chave) {
-        raiz->esq = remover(raiz->esq, chave);
-    }else if(chave > raiz->chave) {
-        raiz->dir = remover(raiz->dir, chave);
-    }else if(chave == raiz->chave) {
+    if(tamanho < raiz->tamanho) {
+        raiz->esq = remover(raiz->esq, tamanho);
+    }else if(tamanho > raiz->tamanho) {
+        raiz->dir = remover(raiz->dir, tamanho);
+    }else if(tamanho == raiz->tamanho) {
         if(raiz->esq != NULL && raiz->dir != NULL){
-            No *sucessor = menorNo(raiz->dir);
-            raiz->chave = sucessor->chave;
-            raiz->dir = remover(raiz->dir, sucessor->chave);
+            NoAVL *sucessor = menorNo(raiz->dir);
+            raiz->tamanho = sucessor->tamanho;
+            raiz->dir = remover(raiz->dir, sucessor->tamanho);
         }else {
-            No *filho = (raiz->esq != NULL) ? raiz->esq : raiz->dir;
+            NoAVL *filho = (raiz->esq != NULL) ? raiz->esq : raiz->dir;
             free(raiz);
             return filho;
         }
     }
     return rebalancear(raiz);
+}
+
+NoAVL *buscarAVL(NoAVL *raiz, int chave) {
+  while (raiz != NULL) {
+    if (chave == raiz->tamanho)
+      return raiz;
+    if (chave < raiz->tamanho)
+      raiz = raiz->esq;
+    else
+      raiz = raiz->dir;
+  }
+  return NULL;
 }

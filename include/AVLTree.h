@@ -3,23 +3,25 @@
 
   // código tirado do material disponibilizado pelo professor
 
-  typedef struct No {
-    int chave; /* a chave de ordenacao */
-    struct No *esq; /* subarvore esquerda */
-    struct No *dir; /* subarvore direita */
+  typedef struct{
+    int tamanho;
+    int inicio; /* a chave de ordenacao */
+    struct NoAVL *esq; /* subarvore esquerda */
+    struct NoAVL *dir; /* subarvore direita */
     int altura; /* <-- NOVIDADE da AVL */
-  } No;
-  
-  int fatorBalanceamento(No *n);
-  No * criarNo(int chave);
-  void atualizarAltura(No *n);
-  No * rotacaoDireita(No *y);
-  No * rotacaoEsquerda(No *x);
-  No *rebalancear(No *no);
+  } NoAVL;
+
+  int fatorBalanceamento(NoAVL *n);
+  NoAVL * criarNo(int tamanho);
+  void atualizarAltura(NoAVL *n);
+  NoAVL * rotacaoDireita(NoAVL *y);
+  NoAVL * rotacaoEsquerda(NoAVL *x);
+  NoAVL *rebalancear(NoAVL *no);
   int maior(int a, int b);
-  int altura(No *n);
-  No * menorNo(No *no);
-  void liberar(No *raiz);
-  No * inserir(No *raiz, int chave);
-  No * remover(No *raiz, int chave);
+  int altura(NoAVL *n);
+  NoAVL * menorNo(NoAVL *no);
+  void liberar(NoAVL *raiz);
+  NoAVL * inserirAV(NoAVL *raiz, int tamanho);
+  NoAVL * remover(NoAVL *raiz, int tamanho);
+  NoAVL *buscarAVL(NoAVL *raiz, int chave);
 #endif
