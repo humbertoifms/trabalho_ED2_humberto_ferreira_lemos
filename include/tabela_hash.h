@@ -11,7 +11,7 @@ typedef struct NoH{
 
 typedef struct {
   int m;         // Tamanho da tabela (número primo calculado a partir de L)
-  NoH **posicoes; // Vetor dinâmico de ponteiros para listas encadeadas
+  struct NoH **posicoes; // Vetor dinâmico de ponteiros para listas encadeadas
 } TabelaHash;
 
 TabelaHash *criarHash(int comprimentoVia);

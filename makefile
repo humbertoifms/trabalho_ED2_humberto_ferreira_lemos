@@ -1,41 +1,53 @@
-printColor = @./bin/app_cor
-
-all: clean tads exec
+all: clean tads exec _debug_tads _debug_all
 
 clean:
-	${printColor} "Excluindo os arquivos intermediários" RED
-	rm -f ./obj/data.o
-	rm -f ./obj/hora.o
-	rm -f ./obj/dataHora.o
+	@echo "excluindo os arquivos intermediarios (código objeto)"
+	rm -f ./obj/fila.o
+	rm -f ./obj/insercao.o
+	rm -f ./obj/menu.o
+	rm -f ./obj/rb_tree.o
+	rm -f ./obj/remocao.o
+	rm -f ./obj/tabela_hash.o
 	@echo 
-	${printColor} "Excluindo os arquivos executáveis" RED
-	rm -f ./bin/app_dataHora
-	rm -f ./src/debug/app_dataHora
-	rm -f ./src/debug/app_dataHora_completo
+
+	@echo "excluindo os arquivos executaveis" RED
+	rm -f ./bin/app_main
 	@echo
+
+	@echo 
+	@echo "excluindo os arquivos executaveis para depuração"
+	rm -f ./debug/app_main
+	rm -f ./debug/app_main_completo
+	@echo
+
 tads:
-	${printColor} "Compilando os tipos abstratos de dados" GY
-	gcc -c ./src/data.c -I ./include/ -o ./obj/data.o
-	gcc -c ./src/hora.c -I ./include/ -o ./obj/hora.o
-	gcc -c ./src/dataHora.c -I ./include/ -o ./obj/dataHora.o
+	@echo "compilando os tipos abstratos de dados"
+	gcc -Wall -Wextra -pedantic -c ./src/fila.c -I ./include/ -o ./obj/fila.o
+	gcc -Wall -Wextra -pedantic -c ./src/insercao.c -I ./include/ -o ./obj/insercao.o
+	gcc -Wall -Wextra -pedantic -c ./src/menu.c -I ./include/ -o ./obj/menu.o
+	gcc -Wall -Wextra -pedantic -c ./src/rb_tree.c -I ./include/ -o ./obj/rb_tree.o
+	gcc -Wall -Wextra -pedantic -c ./src/remocao.c -I ./include/ -o ./obj/remocao.o
+	gcc -Wall -Wextra -pedantic -c ./src/tabela_hash.c -I ./include/ -o ./obj/tabela_hash.o
 	@echo
+
 exec:
-	${printColor} "Compilando as aplicações e gerando os executáveis" GY 
-	gcc ./apps/app_dataHora.c ./obj/* -I ./include/ -o ./bin/app_dataHora -fsanitize=undefined
+	@echo "compilando as aplicacoes e gerando os executáveis"
+	gcc -Wall -Wextra -pedantic ./apps/app_main.c ./obj/* -I ./include/ -o ./bin/app_main 
 	@echo
+
 run:
-	${printColor} "Rodando código" G
-	./bin/app_dataHora
-_debug_tads:
-	${printColor} "Compilando a aplicação e gerando o executável com opção de depuração" GY
-	gcc -g ./apps/app_dataHora.c ./obj/* -I ./include/ -o ./src/debug/app_dataHora -fsanitize=undefined
+	@./bin/app_main
+ 
+ _debug_tads:
+	@echo "compilando a aplicoes e gerando o executável com opção de depuração"
+	gcc -Wall -Wextra -pedantic -g ./apps/app_main.c ./obj/* -I ./include/ -o ./debug/app_main
 	@echo
+
 _debug_all:
-	${printColor} "Compilando a aplicação e gerando o executável com opção de depuração completa" GY 
-	gcc -g ./apps/app_dataHora.c ./obj/ec_rgb_colors.o ./src/data.c ./src/hora.c ./src/dataHora.c -I ./include/ -o ./src/debug/app_dataHora_completo -fsanitize=undefined
+	@echo "compilando a aplicacao e gerando o executável com opção de depuração completa"
+	gcc -Wall -Wextra -pedantic -g ./apps/app_main.c  ./src/* -I ./include/ -o ./debug/app_main_completo
 	@echo
 debug_tads:
-	gdb ./src/debug/app_dataHora
+	gdb ./debug/app_main
 debug_all:
-	gdb ./src/debug/app_dataHora_completo
-	
+	gdb ./debug/app_main_completo

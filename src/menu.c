@@ -1,6 +1,15 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "Menu.h"
+#include "menu.h"
+
+int captarMetros(){
+  double temp;
+  if (scanf(" %lf", &temp) != 1) {
+    while (getchar() != '\n');
+    temp = -1.0f;
+  }
+  return (int)(temp * 100.0 + 0.5);
+}
 
 int verificaOpcoes(int cmc, int fim, int resposta) {
   if (resposta > fim || resposta < cmc){
@@ -49,11 +58,8 @@ int menu() {
 int lerTamanhoVia() {
   int tam;
   do {
-    printf("\n-Informe o comprimento total da via em metros (float > 0): ");
-    if (scanf(" %f", &tam) != 1) {
-      while (getchar() != '\n');
-      tam = -1;
-    }
+    printf("\n-Informe o comprimento total da via em metros: ");
+    tam = captarMetros();
   } while (tam <= 0);
   return tam;
 }
@@ -61,7 +67,7 @@ int lerTamanhoVia() {
 int lerIdVeiculo() {
   int id;
   do {
-    printf("-Digite o ID do veiculo (int >= 0): ");
+    printf("-Digite o ID do veiculo (ID > 0): ");
     if (scanf(" %d", &id) != 1) {
       while (getchar() != '\n');
       id = -1;
@@ -72,15 +78,8 @@ int lerIdVeiculo() {
 
 void lerDadosChegada(int *id, int *tamanho) {
   *id = lerIdVeiculo();
-  float temp;
   do {
-    printf("-Digite o tamanho do veiculo em metros (float > 0): ");
-    if (scanf(" %f", temp) != 1) {
-      while (getchar() != '\n');
-      *tamanho = -1;
-    }else {
-      temp * 100.0;
-      *tamanho = (int)temp;
-    }
+    printf("-Digite o tamanho do veiculo em metros: ");
+    *tamanho = captarMetros();
   } while (*tamanho <= 0);
 }

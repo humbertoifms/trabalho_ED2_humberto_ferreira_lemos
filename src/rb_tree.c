@@ -340,7 +340,7 @@ NoRBT * buscaVaga(NoRBT *nil, NoRBT *raiz, int tamanho, int inicio) {
   if(tamanho > raiz->tamanhoID) return buscaVaga(nil, raiz->dir, tamanho, inicio);
   if(tamanho < raiz->tamanhoID) return buscaVaga(nil, raiz->esq, tamanho, inicio);
   if(inicio > raiz->posicao) return buscaVaga(nil, raiz->dir, tamanho, inicio);
-  if(inicio < raiz->posicao) return buscaVaga(nil, raiz->esq, tamanho, inicio);
+  return buscaVaga(nil, raiz->esq, tamanho, inicio);
 }
 
 

@@ -5,9 +5,9 @@
 #include "tabela_hash.h"
 
 void inserirCarro(NoH *Carro, ArvoreRBT *Vagas, ArvoreRBT *Posicoes){
-  NoRBT *x = menorVaga(Vagas, Vagas->raiz, Carro->tamanho);
+  NoRBT *x = menorVaga(Vagas->nil, Vagas->raiz, Carro->tamanho);
   if(x == Vagas->nil){
-    printf("\nNão ha vagas para o carro, enfileirando...\n");
+    printf("\nNao ha vagas para o carro, enfileirando...\n");
   }else{
     if (x->tamanhoID != Carro->tamanho){
       int novaPosicao = x->posicao + Carro->tamanho;

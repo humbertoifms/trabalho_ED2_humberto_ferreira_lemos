@@ -9,7 +9,7 @@
     int tamanhoID;
     int posicao;
     Cor cor;
-    NoRBT *esq, *dir, *pai;
+    struct NoRBT *esq, *dir, *pai;
   } NoRBT;
   
   typedef struct ArvoreRBT{

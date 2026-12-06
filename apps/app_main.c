@@ -5,6 +5,7 @@
 #include "remocao.h"
 #include "tabela_hash.h"
 #include "fila.h"
+#include "menu.h"
 
 int main() {
   if (inicio() == 2) {
@@ -28,40 +29,56 @@ int main() {
     switch (opcao) {
       case 1: {
         int id, tamanho;
-        lerDadosChegada(&id, &tamanho);
-        NoH *carro = inserirHash(Hash, id, tamanho);
+        NoH *carro;
+        do{
+          lerDadosChegada(&id, &tamanho);
+          carro = buscarHash(Hash, id);
+          if(carro != NULL) printf("\nO id que voce inseriu ja pertence a um carro! Insira um id valido\n");
+          if(tamanho > comprimentoVia) printf("\nO tamanho voce inseriu eh maior que a via! (%.2fm)\n", ((float)comprimentoVia)/100.0);
+        }while(carro != NULL || tamanho > comprimentoVia);
+        carro = inserirHash(Hash, id, tamanho);
         inserirCarro(carro, Vagas, Posicoes);
+        break;
       }
       case 2: {
         int id = lerIdVeiculo();
         NoH *carro = buscarHash(Hash, id);
         removerCarro(carro, Posicoes, Vagas);
-        // 3. Percorre a Fila de Espera para realocar carros que caibam nas novas vagas
+        if(carro != NULL){
+          removerHash(Hash, carro->id);
+          inserirFila(Hash, Vagas, Posicoes);
+        }
         break;
       }
       case 3: {
         int id = lerIdVeiculo();
         NoH *c = buscarHash(Hash, id);
-        if (c == NULL) printf("Veiculo id: %d nao encontrado.\n", id);
-        else if (c->estado == E) printf("Veiculo id: %d estacionado na posicao %d (tam(m) %.2f).\n", c->id, c->inicio, ((float)c->tamanho)/100.0);
-        else printf("Veiculo %d esta na fila de espera (tam(m) %.2f).\n", c->id, ((float)c->tamanho)/100.0);
+        if (c == NULL) printf("Veiculo %d nao encontrado.\n", id);
+        else if (c->estado == E) printf("Veiculo %d estacionado em:\n\tid   pos\n\t[%d  %.2f]\n", c->id, c->inicio, ((float)c->tamanho)/100.0);
+        else printf("Veiculo [%d  %.2f]esta na fila de espera.\n", c->id, ((float)c->tamanho)/100.0);
         break;
       }
-      case 4:
-        int porcentagem = tamanhoTotal(Hash);
-        porcentagem = ((comprimentoVia - porcentagem)/porcentagem)*100;
-        porcentagem = 100 - porcentagem;
-        printf("Via: %.2f m     Ocupação: %.2d%", (float)(comprimentoVia)/100.0, porcentagem);
+      case 4: {
+        int ocupado = tamanhoTotal(Hash);
+        int porcentagem;
+        if(comprimentoVia > 0){
+          porcentagem = (ocupado * 100) / comprimentoVia;
+        }else porcentagem = 0;
+        printf("\n\nVia: %.2f m     Ocupacao: %.2d%%\n", (float)(comprimentoVia)/100.0, porcentagem);
         imprimirArvore(Posicoes, Posicoes->raiz);
         printf("\n");
         break;
-      case 5:
+      }
+      case 5: {
         // Impressão da Fila de Espera
         exibirFila(Hash);
+        inserirFila(Hash, Vagas, Posicoes);
         break;
-      case 6:
+      }
+      case 6: {
         printf("Liberando estruturas e encerrando...\n");
         break;
+      }
     }
   } while (opcao != 6);
 

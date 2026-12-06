@@ -8,38 +8,45 @@
 #include "menu.h"
 
 void exibirFila(TabelaHash *h) {
+  if (h == NULL) {
+    printf("\nFila de espera não existe:\n");
+    return;
+  }
+  int cond = 0;
   printf("\nFila de espera:\n");
-  if (h == NULL) return;
   for (int i = 0; i < h->m; i++) {
     NoH *atual = h->posicoes[i];
     while (atual != NULL) {
       if (atual->estado == A){
-        printf("[id: %d|tam(m): %.2f] ", atual->id, ((float)atual->tamanho) / 100.0);
+        cond++;
+        printf("[id: %d | %.2fm] ", atual->id, ((float)atual->tamanho) / 100.0);
       }
       atual = atual->prox;
     }
   }
+  if (cond == 0) printf("[vazia]\n\n");
   printf("\n");
 }
 
 void inserirFila(TabelaHash *h, ArvoreRBT *Vagas, ArvoreRBT *Posicoes) {
   int cond;
-  printf("\nFila de espera:\n");
   if (h == NULL) return;
   for (int i = 0; i < h->m; i++) {
     NoH *atual = h->posicoes[i];
     while (atual != NULL) {
-      NoRBT *x = menorVaga(Vagas, Vagas->raiz, atual->tamanho);
-      if (x != Vagas->nil){
-        printf("O carro [id: %d|tam(m): %.2f]\nPode ser estacionado em [livre %.2f]\nDeseja estacionar?\n1-Sim\n2-Não\n\n> ", atual->id, ((float)atual->tamanho) / 100.0, ((float)x->tamanhoID)/100);
-        do{
-          if (scanf(" %d", &cond) != 1) {
-            while (getchar() != '\n'); // Limpa o buffer caso digitem letra
-            cond = -1;
+      if(atual->estado == A){
+        NoRBT *x = menorVaga(Vagas->nil, Vagas->raiz, atual->tamanho);
+        if (x != Vagas->nil){
+          printf("\nEstacionamento possivel!\n veiculo             vaga\n[%d %.2f] ---> [livre %.2fm]\nDeseja estacionar?\n\t1-Sim\n\t2-Nao\n\n> ", atual->id, ((float)atual->tamanho) / 100.0, ((float)x->tamanhoID)/100);
+          do{
+            if (scanf(" %d", &cond) != 1) {
+              while (getchar() != '\n'); // Limpa o buffer caso digitem letra
+              cond = -1;
+            }
+          }while(verificaOpcoes(1, 2, cond) == 0);
+          if(cond == 1){
+            inserirCarro(atual, Vagas, Posicoes);
           }
-        }while(verificaOpcoes(1, 2, cond) == 0);
-        if(cond == 1){
-          inserirCarro(atual, Vagas, Posicoes);
         }
       }
       atual = atual->prox;
@@ -55,10 +62,10 @@ void imprimirArvore(ArvoreRBT *Posicoes, NoRBT *raiz){
 
     NoRBT *y = verificaDepois(x, Posicoes);
     if(x->tamanhoID == -1){
-      printf("[livre %2.f] ", ((float)(y->posicao - x->posicao))/100.0);
+      printf("[livre %2.fm] ", ((float)(y->posicao - x->posicao))/100.0);
     }else if(x->tamanhoID == -2){
       return;
-    }else printf("[%d %2.f] ", x->tamanhoID, ((float)(y->posicao - x->posicao))/100.0);
+    }else printf("[%d %2.fm] ", x->tamanhoID, ((float)(y->posicao - x->posicao))/100.0);
     
     imprimirArvore(Posicoes, x->dir);
   }
@@ -66,7 +73,7 @@ void imprimirArvore(ArvoreRBT *Posicoes, NoRBT *raiz){
 
 int tamanhoTotal(TabelaHash *h){
   int soma = 0;
-  if (h == NULL) return;
+  if (h == NULL) return 0;
   for (int i = 0; i < h->m; i++) {
     NoH *atual = h->posicoes[i];
     while (atual != NULL) {
@@ -74,4 +81,5 @@ int tamanhoTotal(TabelaHash *h){
       atual = atual->prox;
     }
   }
+  return soma;
 }

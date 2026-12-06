@@ -20,8 +20,12 @@ NoRBT *verificaDepois(NoRBT *y, ArvoreRBT *a){
 }
 
 void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
+  if (Carro == NULL) {
+    printf("\nVeiculo nao encontrado!\n");
+    return;
+  }
   if(Carro->estado == A){
-    printf("Carro nao estacionado\n");
+    printf("\nCarro nao estacionado\n");
     return;
   }
   NoRBT *x = buscaPosicao(Posicoes->nil, Posicoes->raiz, Carro->inicio);
