@@ -1,5 +1,5 @@
-#ifndef HASH_H
-#define HASH_H
+#ifndef TABELA_HASH_H
+#define TABELA_HASH_H
 
 typedef enum { E, A } Estado;
 

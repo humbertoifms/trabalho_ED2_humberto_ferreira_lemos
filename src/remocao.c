@@ -2,7 +2,7 @@
 #include <stdlib.h>
 #include "remocao.h"
 #include "rbtree.h"
-#include "hash.h"
+#include "tabela_hash.h"
 
 // retorna a pos antes de y
 NoRBT *verificaAntes(NoRBT *y, ArvoreRBT *a) {
@@ -19,12 +19,12 @@ NoRBT *verificaDepois(NoRBT *y, ArvoreRBT *a){
   return y;
 }
 
-void verificaProximos(NoH *carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
-  if(carro->estado == A){
+void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
+  if(Carro->estado == A){
     printf("Carro nao estacionado\n");
     return;
   }
-  NoRBT *x = buscaPosicao(Posicoes, carro->inicio);
+  NoRBT *x = buscaPosicao(Posicoes, Carro->inicio);
   NoRBT *antes = verificaAntes(x, Posicoes);
   NoRBT *y = verificaDepois(x, Posicoes);
   NoRBT *depois = verificaDepois(y, Posicoes);
