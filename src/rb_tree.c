@@ -319,7 +319,6 @@ void removerGeral(ArvoreRBT *a, NoRBT *z) {
 // se retornar nil, arvore vazia
 NoRBT *menorVaga(NoRBT *nil, NoRBT *raiz, int tamanho) {
   if (raiz == nil) return raiz;
-
   if (raiz->tamanhoID >= tamanho) { // raiz serve: desce à esquerda sem checar o filho, pois pode haver um neto válido
     NoRBT *melhorEsq = menorVaga(nil, raiz->esq, tamanho);
     if(melhorEsq != nil){
@@ -330,27 +329,22 @@ NoRBT *menorVaga(NoRBT *nil, NoRBT *raiz, int tamanho) {
 }
 
 NoRBT *buscaPosicao(NoRBT *nil, NoRBT *raiz, int inicio) {
-  while (raiz != nil && inicio != raiz->posicao){
-    if(inicio > raiz->posicao) raiz = raiz->dir;
-    else raiz = raiz->esq;
+  if(raiz != nil && inicio != raiz->posicao){
+    if(inicio > raiz->posicao) return buscaPosicao(nil, raiz->dir, inicio);
+    if(inicio < raiz->posicao) return buscaPosicao(nil, raiz->esq, inicio);
   }
   return raiz;
 }
 
-NoRBT * buscaVaga(NoRBT *nil, NoRBT *raiz, int tamanho, int inicio){
-  while (raiz != nil && inicio != raiz->posicao){
-    if(inicio > raiz->posicao) raiz = raiz->dir;
-    else raiz = raiz->esq;
-    if(raiz->tamanhoID == tamanho){
-      if(raiz->posicao > inicio) raiz = raiz->esq;
-      if(raiz->posicao < inicio) raiz = raiz->dir;
-      return raiz;
-    }
-    if(raiz->tamanhoID > tamanho) raiz = raiz->esq;
-    if(raiz->tamanhoID < tamanho) raiz = raiz->dir;
-  }
-  return nil;
+NoRBT * buscaVaga(NoRBT *nil, NoRBT *raiz, int tamanho, int inicio) {
+  if (raiz == nil || (inicio == raiz->posicao && tamanho == raiz->tamanhoID)) return raiz;
+
+  if(tamanho > raiz->tamanhoID) return buscaVaga(nil, raiz->dir, tamanho, inicio);
+  if(tamanho < raiz->tamanhoID) return buscaVaga(nil, raiz->esq, tamanho, inicio);
+  if(inicio > raiz->posicao) return buscaVaga(nil, raiz->dir, tamanho, inicio);
+  if(inicio < raiz->posicao) return buscaVaga(nil, raiz->esq, tamanho, inicio);
 }
+
 
 void removerVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
   NoRBT *z = buscaVaga(Vagas->nil, Vagas->raiz, tamanho, inicio);
