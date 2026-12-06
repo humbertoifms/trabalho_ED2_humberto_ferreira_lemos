@@ -7,7 +7,7 @@
 void inserirCarro(NoH *Carro, ArvoreRBT *Vagas, ArvoreRBT *Posicoes){
   NoRBT *x = menorVaga(Vagas, Vagas->raiz, Carro->tamanho);
   if(x == Vagas->nil){
-    // Não há vagas
+    printf("\nNão ha vagas para o carro, enfileirando...\n");
   }else{
     if (x->tamanhoID != Carro->tamanho){
       int novaPosicao = x->posicao + Carro->tamanho;
