@@ -1,8 +1,12 @@
 #include <stdio.h>
+#include <stdlib.h>
 #include "Menu.h"
 
 int verificaOpcoes(int cmc, int fim, int resposta) {
-  if (resposta > fim || resposta < cmc) return 0;
+  if (resposta > fim || resposta < cmc){
+    printf("Opção errada, tente novamente!\n");
+    return 0;
+  }
   return 1;
 }
 
