@@ -1,44 +1,61 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include "VerificaProx.h"
-#include "AVLTree.h"
+#include "Hash.h"
 #include "RBTree.h"
 
-NoAVL *buscaAnterior(int tamanhoY, NoAVL *raiz) {
-  if(tamanhoY < raiz->inicio) {
-    busca(tamanhoY, raiz->esq);
-  }else return raiz;
+// retorna a pos antes de y
+NoRBT *verificaAntes(NoRBT *y, ArvoreRBT *a) {
+  if(y->esq != a->nil) return y->esq;
+  if(y->pai->dir == y) return y->pai;
+  return y;
 }
 
-int buscaPosterior(int posicao, NoAVL *raiz){
-  while (raiz != NULL) {
-    if (posicao == raiz->inicio) return 1;
-    if (posicao < raiz->inicio) raiz = raiz->esq;
-    else raiz = raiz->dir;
+// retorna a pos depois de y
+NoRBT *verificaDepois(NoRBT *y, ArvoreRBT *a){
+  if(y->dir != a->nil) return y->dir;
+  if(y->pai->esq == y) return y->pai;
+  if(y->pai->pai->esq == y->pai) return y->pai->pai;
+  return y;
+}
+
+void verificaProximos(NoH *carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
+  if(carro->estado == A){
+    printf("Carro nao estacionado\n");
+    return;
   }
-  return 0;
-}
+  NoRBT *x = buscaPosicao(Posicoes, carro->inicio);
+  NoRBT *antes = verificaAntes(x, Posicoes);
+  NoRBT *y = verificaDepois(x, Posicoes);
+  NoRBT *depois = verificaDepois(y, Posicoes);
 
-// Se 1 anterior é vago
-int verificaAnterior(NoRBT *y, NoAVL *raiz) {
-  NoAVL *x = busca(y->posicao, raiz);
-  if(x->inicio + x->tamanho == y->posicao) {
-    return 1;
+  int h = x->posicao - antes->posicao;
+  int g = depois->posicao - y->posicao;
+
+  NoRBT *VagaUm = buscaVaga(Vagas, h, antes->posicao);
+  NoRBT *VagaDois = buscaVaga(Vagas, g, y->posicao);
+
+  if(VagaUm != Vagas->nil && VagaDois != Vagas->nil){
+    removerPosicao(Posicoes, x->posicao);
+    removerPosicao(Posicoes, y->posicao);
+
+    removerVaga(Vagas, VagaUm->tamanhoID, VagaUm->posicao);
+    removerVaga(Vagas, VagaDois->tamanhoID, VagaDois->posicao);
+
+    inserirVaga(Vagas, antes->posicao, (depois->posicao - antes->posicao));
+  }else if(VagaUm != Vagas->nil) {
+    removerPosicao(Posicoes, x->posicao);
+
+    removerVaga(Vagas, VagaUm->tamanhoID, VagaUm->posicao);
+
+    inserirVaga(Vagas, antes->posicao, (y->posicao - antes->posicao));
+  }else if(VagaDois != Vagas->nil) {
+    removerPosicao(Posicoes, y->posicao);
+
+    removerVaga(Vagas, VagaDois->tamanhoID, VagaDois->posicao);
+    
+    inserirVaga(Vagas, x->posicao, (depois->posicao - x->posicao));
   }else {
-    return 0;
+    inserirVaga(Vagas, x->posicao, (y->posicao - x->posicao));
   }
-}
-
-// Se 1 posterior é vago
-int verificaPosterior(NoRBT *y, NoAVL *raiz, Arvore *a){
-  if(y->dir != a->nil){
-    return (buscarPosterior(y->dir->posicao, raiz));
-  }
-  if(y->pai->esq == y){
-    return (buscarPosterior(y->pai->esq->posicao, raiz));
-  }
-  if(y->pai->pai->esq == y->pai){
-    return (buscarPosterior(y->pai->pai->esq->posicao, raiz));
-  }
-  return 0;
 }

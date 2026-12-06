@@ -12,7 +12,7 @@ void posOrdemExc(NoRBT *no, NoRBT *nil) {
   }
 }
 
-void rot_esquerda(Arvore *a, NoRBT *x) {
+void rot_esquerda(ArvoreRBT *a, NoRBT *x) {
   NoRBT *y = x->dir;
   x->dir = y->esq;
   if(y->esq != a->nil) {
@@ -30,7 +30,7 @@ void rot_esquerda(Arvore *a, NoRBT *x) {
   x->pai = y;
 }
 
-void rot_direita(Arvore *a, NoRBT *x) {
+void rot_direita(ArvoreRBT *a, NoRBT *x) {
   NoRBT *y = x->esq;
   x->esq = y->dir;
   if(y->dir != a->nil) {
@@ -49,7 +49,7 @@ void rot_direita(Arvore *a, NoRBT *x) {
 }
 
 
-void corrigir_insercao(Arvore *a, NoRBT *z) {
+void corrigir_insercao(ArvoreRBT *a, NoRBT *z) {
   while(z->pai->cor == VERMELHO) {
     if(z->pai == z->pai->pai->esq) {
       NoRBT *tio = z->pai->pai->dir;
@@ -90,8 +90,8 @@ void corrigir_insercao(Arvore *a, NoRBT *z) {
 
 //--------------------------------
 
-Arvore *criar_arvore() {
-  Arvore *a = (Arvore *)malloc(sizeof(Arvore));
+ArvoreRBT *criar_arvoreRBT() {
+  ArvoreRBT *a = (ArvoreRBT *)malloc(sizeof(ArvoreRBT));
   a->nil = (NoRBT *)malloc(sizeof(NoRBT));
   a->nil->cor = PRETO;
   a->raiz = a->nil;
@@ -101,55 +101,100 @@ Arvore *criar_arvore() {
   return a;
 }
 
-void desalocarArvore(Arvore *a) {
+void desalocarArvoreRBT(ArvoreRBT *a) {
   if(a == NULL) return;
   posOrdemExc(a->raiz, a->nil);
   free(a->nil);
   free(a);
 }
 
-NoRBT *buscarRB(Arvore *a, int k) {
-  NoRBT *x = a->raiz;
-  while(x != a->nil && x->posicao != k) {
-    x = (k < x->posicao) ? x->esq : x->dir;
+NoRBT *buscaPosicao(ArvoreRBT *Posicoes, int inicio) {
+  NoRBT *x = Posicoes->raiz;
+  while (x != Posicoes->nil && inicio != x->posicao){
+    if(inicio > x->posicao) x = x->dir;
+    else x = x->esq;
   }
-  return (x == a->nil) ? NULL : x;
+  return x;
 }
 
-void inserirRB(Arvore *a, int k) {
+void inserirPosicao(ArvoreRBT *Posicoes, int posicao, int id) {
   NoRBT *z = (NoRBT *)malloc(sizeof(NoRBT));
-  NoRBT *x = a->raiz;
-  NoRBT *y = a->nil;
+  NoRBT *x = Posicoes->raiz;
+  NoRBT *y = Posicoes->nil;
 
-  z->posicao = k;
+  z->posicao = posicao;
+  z->tamanhoID = id;
   z->cor = VERMELHO;
-  z->esq = a->nil;
-  z->dir = a->nil;
+  z->esq = Posicoes->nil;
+  z->dir = Posicoes->nil;
 
-  while(x != a->nil) {
+  while(x != Posicoes->nil) {
     y = x;
     if(z->posicao < x->posicao) {
       x = x->esq;
     }else if(z->posicao > x->posicao ) {
       x = x->dir;
     }else {
-      // criar logica para no duplicado
+
     }
   }
 
   z->pai = y;
-  if(z->pai == a->nil) {
-    a->raiz = z;
+  if(z->pai == Posicoes->nil) {
+    Posicoes->raiz = z;
   }else if(z->posicao < y->posicao) {
     y->esq = z;
   }else {
     y->dir = z;
   }
 
-  corrigir_insercao(a, z);
+  corrigir_insercao(Posicoes, z);
 }
 
-NoRBT *minimo(Arvore *a, NoRBT *x) {
+void inserirVaga(ArvoreRBT *Vagas, int inicio, int tamanho) {
+  NoRBT *z = (NoRBT *)malloc(sizeof(NoRBT));
+  NoRBT *x = Vagas->raiz;
+  NoRBT *y = Vagas->nil;
+
+  z->posicao = inicio;
+  z->tamanhoID = tamanho;
+  z->cor = VERMELHO;
+  z->esq = Vagas->nil;
+  z->dir = Vagas->nil;
+
+  while(x != Vagas->nil) {
+    y = x;
+    if(z->tamanhoID < x->tamanhoID) {
+      x = x->esq;
+    }else if(z->tamanhoID > x->tamanhoID ) {
+      x = x->dir;
+    }else {
+      if(z->posicao < x->posicao) {
+        x = x->esq;
+      }else if(z->posicao > x->posicao ) {
+        x = x->dir;
+      }
+    }
+
+    z->pai = y;
+    if(z->pai == Vagas->nil) {
+      Vagas->raiz = z;
+    }else if(z->tamanhoID < y->tamanhoID) {
+      y->esq = z;
+    }else if(z->tamanhoID < y->tamanhoID) {
+      y->dir = z;
+    }else {
+      if(z->posicao < y->posicao) {
+        y->esq = z;
+      }else if(z->posicao > y->posicao ) {
+        y->dir = z;
+      }
+    }
+    corrigir_insercao(Vagas, z);
+  }
+}
+
+NoRBT *minimo(ArvoreRBT *a, NoRBT *x) {
   while(x->esq != a->nil) {
     x = x->esq;
   }
@@ -157,7 +202,7 @@ NoRBT *minimo(Arvore *a, NoRBT *x) {
 }
 
 // Restaura as propriedades da Árvore Rubro-Negra após a remoção (RB-DELETE-FIXUP)
-void corrigir_remocao(Arvore *a, NoRBT *x) {
+void corrigir_remocao(ArvoreRBT *a, NoRBT *x) {
   while (x != a->raiz && x->cor == PRETO) {
     if (x == x->pai->esq) {
       NoRBT *w = x->pai->dir; // w é o irmão de x 
@@ -227,7 +272,7 @@ void corrigir_remocao(Arvore *a, NoRBT *x) {
   x->cor = PRETO;
 }
 
-void rbTransplante(Arvore *a, NoRBT *vitima, NoRBT *troca) {
+void rbTransplante(ArvoreRBT *a, NoRBT *vitima, NoRBT *troca) {
   if (vitima->pai == a->nil) {
     a->raiz = troca;
   }else if(vitima == vitima->pai->esq) {
@@ -239,10 +284,9 @@ void rbTransplante(Arvore *a, NoRBT *vitima, NoRBT *troca) {
 }
 
 // Remove o nó com a posicao especificada da árvore (RB-DELETE)
-int removerArvore(Arvore *a, int chave) {
-  NoRBT *z = buscar(a, chave);
+void removerGeral(ArvoreRBT *a, NoRBT *z) {
   if(z == NULL || z == a->nil) {
-      return 0;
+    return;
   }
 
   NoRBT *y = z;
@@ -279,5 +323,46 @@ int removerArvore(Arvore *a, int chave) {
   }
   
   free(z);
-  return 1;
+  return;
+}
+
+void removerVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
+  NoRBT *z = buscaVaga(Vagas, tamanho, inicio);
+  removerGeral(Vagas, z);
+}
+
+void removerPosicao(ArvoreRBT *Posicoes, int inicio){
+  NoRBT *z = buscaPosicao (Posicoes, inicio);
+  removerGeral(Posicoes, z);
+}
+
+// se retornar nil, arvore vazia
+NoRBT *menorVaga(ArvoreRBT *Vagas, int tamanho) {
+  NoRBT *no = Vagas->raiz;
+  if(no->tamanhoID > tamanho){
+    if(no->esq != Vagas->nil){
+      menorVaga(no->esq, tamanho);
+    }
+    return no;
+  }else if(no->tamanhoID < tamanho){
+    if(no->dir != Vagas->nil){
+      menorVaga(no->dir, tamanho);
+    }
+    return no;
+  }
+  return no;
+}
+
+NoRBT * buscaVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
+  NoRBT *no = Vagas->raiz;
+  if(no != Vagas->nil){
+    if(no->tamanhoID == tamanho){
+      if(no->posicao > inicio) return buscaVaga(no->esq, tamanho, inicio);
+      if(no->posicao < inicio) return buscaVaga(no->dir, tamanho, inicio);
+      return no;
+    }
+    if(no->tamanhoID > tamanho) return buscaVaga(no->esq, tamanho, inicio);
+    if(no->tamanhoID < tamanho) return buscaVaga(no->dir, tamanho, inicio);
+  }
+  return Vagas->nil;
 }
