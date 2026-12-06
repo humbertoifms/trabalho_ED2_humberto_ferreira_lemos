@@ -267,10 +267,8 @@ void rbTransplante(ArvoreRBT *a, NoRBT *vitima, NoRBT *troca) {
 }
 
 NoRBT *minimoSubArvore(ArvoreRBT *a, NoRBT *x) {
-  while(x->esq != a->nil) {
-    x = x->esq;
-  }
-  return x;
+  if(x == a->nil || x->esq == a->nil) return x;
+  return minimoSubArvore(a, x->esq);
 }
 
 // Remove o nó com a posicao especificada da árvore (RB-DELETE)
