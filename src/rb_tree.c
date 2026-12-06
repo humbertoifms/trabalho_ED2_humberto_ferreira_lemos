@@ -175,23 +175,22 @@ void inserirVaga(ArvoreRBT *Vagas, int inicio, int tamanho) {
         x = x->dir;
       }
     }
-
-    z->pai = y;
-    if(z->pai == Vagas->nil) {
-      Vagas->raiz = z;
-    }else if(z->tamanhoID < y->tamanhoID) {
-      y->esq = z;
-    }else if(z->tamanhoID < y->tamanhoID) {
-      y->dir = z;
-    }else {
-      if(z->posicao < y->posicao) {
-        y->esq = z;
-      }else if(z->posicao > y->posicao ) {
-        y->dir = z;
-      }
-    }
-    corrigir_insercao(Vagas, z);
   }
+  z->pai = y;
+  if(z->pai == Vagas->nil) {
+    Vagas->raiz = z;
+  }else if(z->tamanhoID < y->tamanhoID) {
+    y->esq = z;
+  }else if(z->tamanhoID > y->tamanhoID) {
+    y->dir = z;
+  }else {
+    if(z->posicao < y->posicao) {
+      y->esq = z;
+    }else if(z->posicao > y->posicao ) {
+      y->dir = z;
+    }
+  }
+  corrigir_insercao(Vagas, z);
 }
 
 NoRBT *minimo(ArvoreRBT *a, NoRBT *x) {
@@ -338,20 +337,15 @@ void removerPosicao(ArvoreRBT *Posicoes, int inicio){
 
 // se retornar nil, arvore vazia
 NoRBT *menorVaga(ArvoreRBT *Vagas, NoRBT *raiz, int tamanho) {
-  NoRBT *no = raiz;
-  if(no != Vagas->nil){
-    if(no->tamanhoID > tamanho){
-      if(no->esq != Vagas->nil){
-        menorVaga(Vagas, no->esq, tamanho);
-      }
-      return no;
-    }else if(no->tamanhoID < tamanho){
-      return no;
-    }
-    if(no->tamanhoID == tamanho) return no;
-    return no;
+  if (raiz == Vagas->nil) return raiz;
+
+  if (raiz->tamanhoID >= tamanho) { // raiz serve: desce à esquerda sem checar o filho, pois pode haver um neto válido
+    NoRBT *melhorEsq = menorVaga(Vagas, raiz->esq, tamanho);
+    if(melhorEsq != Vagas->nil){
+      return melhorEsq;
+    }else return raiz;
   }
-  return no;
+  return menorVaga(Vagas, raiz->dir, tamanho); // raiz é menor que o carro: a única chance está na subárvore direita
 }
 
 NoRBT * buscaVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
