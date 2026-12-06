@@ -1,4 +1,0 @@
-#ifndef VEREIFICAPROX_H
-#define VEREIFICAPROX_H
-
-#endif

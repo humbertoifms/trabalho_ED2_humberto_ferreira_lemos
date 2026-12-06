@@ -1,8 +1,8 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "VerificaProx.h"
-#include "Hash.h"
-#include "RBTree.h"
+#include "remocao.h"
+#include "rbtree.h"
+#include "hash.h"
 
 // retorna a pos antes de y
 NoRBT *verificaAntes(NoRBT *y, ArvoreRBT *a) {

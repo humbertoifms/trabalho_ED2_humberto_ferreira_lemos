@@ -1,6 +1,6 @@
 #include <stdio.h>
 #include <stdlib.h>
-#include "RBTree.h"
+#include "rbtree.h"
 
 // código tirado do material disponibilizado pelo professor
 
