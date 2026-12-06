@@ -28,34 +28,40 @@ void verificaProximos(NoH *carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
   NoRBT *antes = verificaAntes(x, Posicoes);
   NoRBT *y = verificaDepois(x, Posicoes);
   NoRBT *depois = verificaDepois(y, Posicoes);
+  int h = 0;
+  int g = 0; 
+  NoRBT *VagaUm = Vagas->nil;
+  NoRBT *VagaDois = Vagas->nil;
 
-  int h = x->posicao - antes->posicao;
-  int g = depois->posicao - y->posicao;
-
-  NoRBT *VagaUm = buscaVaga(Vagas, h, antes->posicao);
-  NoRBT *VagaDois = buscaVaga(Vagas, g, y->posicao);
+  if(antes != Posicoes->nil){
+    h = x->posicao - antes->posicao;
+    VagaUm = buscaVaga(Vagas, h, antes->posicao);
+  }
+  if(depois != Posicoes->nil){
+    g = depois->posicao - y->posicao;
+    VagaDois = buscaVaga(Vagas, g, y->posicao);
+  }
 
   if(VagaUm != Vagas->nil && VagaDois != Vagas->nil){
-    removerPosicao(Posicoes, x->posicao);
-    removerPosicao(Posicoes, y->posicao);
-
     removerVaga(Vagas, VagaUm->tamanhoID, VagaUm->posicao);
     removerVaga(Vagas, VagaDois->tamanhoID, VagaDois->posicao);
 
     inserirVaga(Vagas, antes->posicao, (depois->posicao - antes->posicao));
-  }else if(VagaUm != Vagas->nil) {
+
     removerPosicao(Posicoes, x->posicao);
-
-    removerVaga(Vagas, VagaUm->tamanhoID, VagaUm->posicao);
-
-    inserirVaga(Vagas, antes->posicao, (y->posicao - antes->posicao));
-  }else if(VagaDois != Vagas->nil) {
     removerPosicao(Posicoes, y->posicao);
+  }else if(VagaUm != Vagas->nil && VagaDois == Vagas->nil) {
+    removerVaga(Vagas, VagaUm->tamanhoID, VagaUm->posicao);
+    inserirVaga(Vagas, antes->posicao, (y->posicao - antes->posicao));
 
+    removerPosicao(Posicoes, x->posicao);
+  }else if(VagaDois != Vagas->nil && VagaUm == Vagas->nil) {
     removerVaga(Vagas, VagaDois->tamanhoID, VagaDois->posicao);
-    
     inserirVaga(Vagas, x->posicao, (depois->posicao - x->posicao));
+    x->tamanhoID = -1;
+    removerPosicao(Posicoes, y->posicao);
   }else {
     inserirVaga(Vagas, x->posicao, (y->posicao - x->posicao));
+    x->tamanhoID = -1;
   }
 }
