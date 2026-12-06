@@ -35,11 +35,11 @@ void rbTransplante(ArvoreRBT *a, NoRBT *vitima, NoRBT *troca);
 
 // Remove o nó com a posicao especificada da árvore (RB-DELETE)
 void removerGeral(ArvoreRBT *a, NoRBT *z);
+
 void removerVaga(ArvoreRBT *Vagas, int tamanho, int inicio);
 void removerPosicao(ArvoreRBT *Posicoes, int inicio);
 // se retornar nil, arvore vazia
-NoRBT *menorVaga(ArvoreRBT *Vagas, NoRBT *raiz, int tamanho);
-NoRBT *buscaVaga(ArvoreRBT *Vagas, int tamanho, int inicio);
-NoRBT *minimo(ArvoreRBT *a, NoRBT *x);
-NoRBT *buscaPosicao(ArvoreRBT *Posicoes, int inicio);
+NoRBT *menorVaga(NoRBT *nil, NoRBT *raiz, int tamanho);
+NoRBT *buscaVaga(NoRBT *nil, NoRBT *raiz, int tamanho, int inicio);
+NoRBT *buscaPosicao(NoRBT *nil, NoRBT *raiz, int inicio);
 #endif

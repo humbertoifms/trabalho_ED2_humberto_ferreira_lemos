@@ -24,7 +24,7 @@ void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
     printf("Carro nao estacionado\n");
     return;
   }
-  NoRBT *x = buscaPosicao(Posicoes, Carro->inicio);
+  NoRBT *x = buscaPosicao(Posicoes->nil, Posicoes->raiz, Carro->inicio);
   NoRBT *antes = verificaAntes(x, Posicoes);
   NoRBT *y = verificaDepois(x, Posicoes);
   NoRBT *depois = verificaDepois(y, Posicoes);
@@ -35,11 +35,11 @@ void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
 
   if(antes != Posicoes->nil){
     h = x->posicao - antes->posicao;
-    VagaUm = buscaVaga(Vagas, h, antes->posicao);
+    VagaUm = buscaVaga(Vagas->nil, Vagas->raiz, h, antes->posicao);
   }
   if(depois != Posicoes->nil){
     g = depois->posicao - y->posicao;
-    VagaDois = buscaVaga(Vagas, g, y->posicao);
+    VagaDois = buscaVaga(Vagas->nil,Vagas->raiz, g, y->posicao);
   }
 
   if(VagaUm != Vagas->nil && VagaDois != Vagas->nil){

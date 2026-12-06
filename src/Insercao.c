@@ -14,7 +14,7 @@ void inserirCarro(NoH *Carro, ArvoreRBT *Vagas, ArvoreRBT *Posicoes){
       inserirPosicao(Posicoes, novaPosicao, -1);
       inserirVaga(Vagas, novaPosicao, (x->tamanhoID - (novaPosicao - x->posicao)));
     }
-    NoRBT *y = buscaPosicao(Posicoes, x->posicao);
+    NoRBT *y = buscaPosicao(Posicoes->nil, Posicoes->raiz, x->posicao);
     y->tamanhoID = Carro->id;
     Carro->inicio = y->posicao;
     Carro->estado = E;

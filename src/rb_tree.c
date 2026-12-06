@@ -108,15 +108,6 @@ void desalocarArvoreRBT(ArvoreRBT *a) {
   free(a);
 }
 
-NoRBT *buscaPosicao(ArvoreRBT *Posicoes, int inicio) {
-  NoRBT *x = Posicoes->raiz;
-  while (x != Posicoes->nil && inicio != x->posicao){
-    if(inicio > x->posicao) x = x->dir;
-    else x = x->esq;
-  }
-  return x;
-}
-
 void inserirPosicao(ArvoreRBT *Posicoes, int posicao, int id) {
   NoRBT *z = (NoRBT *)malloc(sizeof(NoRBT));
   NoRBT *x = Posicoes->raiz;
@@ -191,13 +182,6 @@ void inserirVaga(ArvoreRBT *Vagas, int inicio, int tamanho) {
     }
   }
   corrigir_insercao(Vagas, z);
-}
-
-NoRBT *minimo(ArvoreRBT *a, NoRBT *x) {
-  while(x->esq != a->nil) {
-    x = x->esq;
-  }
-  return x;
 }
 
 // Restaura as propriedades da Árvore Rubro-Negra após a remoção (RB-DELETE-FIXUP)
@@ -282,6 +266,13 @@ void rbTransplante(ArvoreRBT *a, NoRBT *vitima, NoRBT *troca) {
   troca->pai = vitima->pai;
 }
 
+NoRBT *minimoSubArvore(ArvoreRBT *a, NoRBT *x) {
+  while(x->esq != a->nil) {
+    x = x->esq;
+  }
+  return x;
+}
+
 // Remove o nó com a posicao especificada da árvore (RB-DELETE)
 void removerGeral(ArvoreRBT *a, NoRBT *z) {
   if(z == NULL || z == a->nil) {
@@ -299,7 +290,7 @@ void removerGeral(ArvoreRBT *a, NoRBT *z) {
     x = z->esq;
     rbTransplante(a, z, z->esq);
   }else {
-    y = minimo(a, z->dir);
+    y = minimoSubArvore(a, z->dir);
     corOriginalY = y->cor;
     x = y->dir;
 
@@ -325,41 +316,48 @@ void removerGeral(ArvoreRBT *a, NoRBT *z) {
   return;
 }
 
+// se retornar nil, arvore vazia
+NoRBT *menorVaga(NoRBT *nil, NoRBT *raiz, int tamanho) {
+  if (raiz == nil) return raiz;
+
+  if (raiz->tamanhoID >= tamanho) { // raiz serve: desce à esquerda sem checar o filho, pois pode haver um neto válido
+    NoRBT *melhorEsq = menorVaga(nil, raiz->esq, tamanho);
+    if(melhorEsq != nil){
+      return melhorEsq;
+    }else return raiz;
+  }
+  return menorVaga(nil, raiz->dir, tamanho); // raiz é menor que o carro: a única chance está na subárvore direita
+}
+
+NoRBT *buscaPosicao(NoRBT *nil, NoRBT *raiz, int inicio) {
+  while (raiz != nil && inicio != raiz->posicao){
+    if(inicio > raiz->posicao) raiz = raiz->dir;
+    else raiz = raiz->esq;
+  }
+  return raiz;
+}
+
+NoRBT * buscaVaga(NoRBT *nil, NoRBT *raiz, int tamanho, int inicio){
+  while (raiz != nil && inicio != raiz->posicao){
+    if(inicio > raiz->posicao) raiz = raiz->dir;
+    else raiz = raiz->esq;
+    if(raiz->tamanhoID == tamanho){
+      if(raiz->posicao > inicio) raiz = raiz->esq;
+      if(raiz->posicao < inicio) raiz = raiz->dir;
+      return raiz;
+    }
+    if(raiz->tamanhoID > tamanho) raiz = raiz->esq;
+    if(raiz->tamanhoID < tamanho) raiz = raiz->dir;
+  }
+  return nil;
+}
+
 void removerVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
-  NoRBT *z = buscaVaga(Vagas, tamanho, inicio);
+  NoRBT *z = buscaVaga(Vagas->nil, Vagas->raiz, tamanho, inicio);
   removerGeral(Vagas, z);
 }
 
 void removerPosicao(ArvoreRBT *Posicoes, int inicio){
-  NoRBT *z = buscaPosicao (Posicoes, inicio);
+  NoRBT *z = buscaPosicao(Posicoes->nil, Posicoes->raiz, inicio);
   removerGeral(Posicoes, z);
-}
-
-// se retornar nil, arvore vazia
-NoRBT *menorVaga(ArvoreRBT *Vagas, NoRBT *raiz, int tamanho) {
-  if (raiz == Vagas->nil) return raiz;
-
-  if (raiz->tamanhoID >= tamanho) { // raiz serve: desce à esquerda sem checar o filho, pois pode haver um neto válido
-    NoRBT *melhorEsq = menorVaga(Vagas, raiz->esq, tamanho);
-    if(melhorEsq != Vagas->nil){
-      return melhorEsq;
-    }else return raiz;
-  }
-  return menorVaga(Vagas, raiz->dir, tamanho); // raiz é menor que o carro: a única chance está na subárvore direita
-}
-
-NoRBT * buscaVaga(ArvoreRBT *Vagas, int tamanho, int inicio){
-  NoRBT *no = Vagas->raiz;
-  while (no != Vagas->nil && inicio != no->posicao){
-    if(inicio > no->posicao) no = no->dir;
-    else no = no->esq;
-    if(no->tamanhoID == tamanho){
-      if(no->posicao > inicio) no = no->esq;
-      if(no->posicao < inicio) no = no->dir;
-      return no;
-    }
-    if(no->tamanhoID > tamanho) no = no->esq;
-    if(no->tamanhoID < tamanho) no = no->dir;
-  }
-  return Vagas->nil;
 }
