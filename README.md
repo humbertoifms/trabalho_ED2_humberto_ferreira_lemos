@@ -2,21 +2,15 @@
 
 Sistema desenvolvido em linguagem C para gerenciar a alocação, remoção e fila de espera de veículos de diferentes tamanhos em uma via contínua (sem demarcação fixa de vagas), utilizando **Árvores Rubro-Negras (Red-Black Trees)** e **Tabela Hash**
 
----
-
-## Propósito do Sistema
-
-
-
----
-
 ## Como o Sistema Funciona
 
 ### 1. Arquitetura de Dados
 
 O sistema mantém três estruturas principais sincronizadas em memória
 
-* **Árvore Rubro-Negra de Vagas (`Vagas`):** indexa todos os espaços livres disponíveis na via, ordenados primeiramente pelo **tamanho da vaga** (e pela posição inicial como critério de desempate)[cite: 10, 18]. Permite localizar a menor vaga compatível em tempo $O(\log n)$
+* **Árvore Rubro-Negra** foi escolhida porque, na dinâmica do estacionamento, ocorrem inserções e remoções frequentes de nós — especialmente nas árvores de posições e de vagas, que são atualizadas a cada chegada ou saída de veículo. Enquanto uma árvore AVL impõe um fator de balanceamento muito rígido (exigindo mais rotações para manter a estrita diferença de altura), a Árvore Rubro-Negra oferece um balanceamento mais flexível, garantindo um número constante de rotações por operação ($O(1)$ rotações na inserção e remoção) e mantendo o tempo de busca em $O(\log n)$.
+
+* **Árvore Rubro-Negra de Vagas (`Vagas`):** indexa todos os espaços livres disponíveis na via, ordenados primeiramente pelo **tamanho da vaga** (e pela posição inicial como critério de desempate). Permite localizar a menor vaga compatível em tempo $O(\log n)$
 
 * **Árvore Rubro-Negra de Posições (`Posicoes`):** mapeia todos os marcos físicos ao longo da via em ordem espacial (posição inicial em centímetros). Cada nó representa o início de um carro estacionado (`tamanhoID = ID`), o início de um trecho livre (`tamanhoID = -1`) ou o limite final da via (`tamanhoID = -2`).
 
