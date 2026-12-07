@@ -37,8 +37,7 @@ exec:
 
 run:
 	@./bin/app_main
- 
- _debug_tads:
+_debug_tads:
 	@echo "compilando a aplicoes e gerando o executavel com opcao de depuracao"
 	gcc -Wall -Wextra -pedantic -g ./apps/app_main.c ./obj/* -I ./include/ -o ./debug/app_main
 	@echo

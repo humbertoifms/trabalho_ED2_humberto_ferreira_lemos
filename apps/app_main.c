@@ -52,9 +52,11 @@ int main() {
       case 3: {
         int id = lerIdVeiculo();
         NoH *c = buscarHash(Hash, id);
-        if (c == NULL) printf("Veiculo %d nao encontrado.\n", id);
-        else if (c->estado == E) printf("Veiculo %d estacionado em:\n\tid   pos\n\t[%d  %.2f]\n", c->id, c->inicio, ((float)c->tamanho)/100.0);
-        else printf("Veiculo [%d  %.2f]esta na fila de espera.\n", c->id, ((float)c->tamanho)/100.0);
+        if (c == NULL) printf("\nVeiculo %d nao encontrado.\n", id);
+        else if (c->estado == E){
+          printf("\n[%d %.2fm] esta ESTACIONADO em [%.2fm ate %.2fm]\n", c->id, ((float)c->tamanho)/100.0, ((float)c->inicio)/100.0, ((float)(c->inicio + c->tamanho))/100.0);
+        }
+        else printf("\n[%d  %.2f] esta na fila de espera.\n", c->id, ((float)c->tamanho)/100.0);
         break;
       }
       case 4: {

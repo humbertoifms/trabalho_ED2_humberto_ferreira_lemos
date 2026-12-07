@@ -75,5 +75,6 @@ void desalocarHash(TabelaHash *h) {
       atual = temp;
     }
   }
+  free(h->posicoes);
   free(h);
 }

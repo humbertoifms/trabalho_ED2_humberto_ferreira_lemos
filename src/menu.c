@@ -22,7 +22,7 @@ int verificaOpcoes(int cmc, int fim, int resposta) {
 int inicio() {
   int r;
   do {          
-    printf("\n\t==========Bem vindo ao ESTACIONAMENTO FELIZ!==========\n");
+    printf("\n\t========== Bem vindo ao ESTACIONAMENTO FELIZ! ==========\n");
     printf("-O que voce deseja fazer hoje?\n");
     printf("\t1-Criar Estacionamento\n");
     printf("\t2-Sair\n");
@@ -38,7 +38,7 @@ int inicio() {
 int menu() {
   int r;
   do {
-    printf("\n\t==ESTACIONAMENTO FELIZ - OPERACOES==\n");
+    printf("\n\t========== ESTACIONAMENTO FELIZ ==========\n");
     printf("-O que voce deseja fazer agora?\n");
     printf("\t1-Registrar chegada de veiculo\n");
     printf("\t2-Registrar saida de veiculo\n");

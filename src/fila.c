@@ -62,10 +62,10 @@ void imprimirArvore(ArvoreRBT *Posicoes, NoRBT *raiz){
 
     NoRBT *y = verificaDepois(Posicoes, x);
     if(x->tamanhoID == -1){
-      printf("[livre %2.fm] ", ((float)(y->posicao - x->posicao))/100.0);
+      printf("[livre %.2fm] ", ((float)(y->posicao - x->posicao))/100.0);
     }else if(x->tamanhoID == -2){
       return;
-    }else printf("[%d %2.fm] ", x->tamanhoID, ((float)(y->posicao - x->posicao))/100.0);
+    }else printf("[%d %.2fm] ", x->tamanhoID, ((float)(y->posicao - x->posicao))/100.0);
     
     imprimirArvore(Posicoes, x->dir);
   }
