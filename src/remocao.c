@@ -4,46 +4,69 @@
 #include "rbtree.h"
 #include "tabela_hash.h"
 
-// retorna a pos antes de y
-NoRBT *verificaAntes(NoRBT *y, ArvoreRBT *a) {
-  if(y->esq != a->nil) return y->esq;
-  if(y->pai->dir == y) return y->pai;
-  return y;
+// se no->dir existir
+NoRBT *verificaDepoisDecida(ArvoreRBT *Posicoes, NoRBT *no){
+  if(no->esq != Posicoes->nil) return verificaDepoisDecida(Posicoes, no->esq);
+  return no;
+}
+NoRBT *verificaAntesDecida(ArvoreRBT *Posicoes, NoRBT *no){
+  if(no->dir != Posicoes->nil) return verificaAntesDecida(Posicoes, no->dir);
+  return no;
 }
 
-// retorna a pos depois de y
-NoRBT *verificaDepois(NoRBT *y, ArvoreRBT *a){
-  if(y->dir != a->nil) return y->dir;
-  if(y->pai->esq == y) return y->pai;
-  if(y->pai->pai->esq == y->pai) return y->pai->pai;
-  return y;
+NoRBT *verificaAntesSubida(ArvoreRBT *Posicoes, NoRBT *no){
+  NoRBT *atual = no->pai;
+  if(atual == Posicoes->nil) return Posicoes->nil;
+  if(atual->esq == no) return verificaAntesSubida(Posicoes, atual);
+  return atual;
+}
+NoRBT *verificaDepoisSubida(ArvoreRBT *Posicoes, NoRBT *no){
+  NoRBT *atual = no->pai;
+  if(atual == Posicoes->nil) return Posicoes->nil;
+  if(atual->dir == no) return verificaDepoisSubida(Posicoes, atual);
+  return atual;
+}
+
+// retorna a pos antes de y
+NoRBT *verificaAntes(ArvoreRBT *Posicoes, NoRBT *no) {
+  if(no == Posicoes->nil) return Posicoes->nil;
+  if(no->esq != Posicoes->nil) return verificaAntesDecida(Posicoes, no->esq);
+  return verificaAntesSubida(Posicoes, no);
+}
+// retorna a pos depois de y | se = nil ele é o ultimo
+NoRBT *verificaDepois(ArvoreRBT *Posicoes, NoRBT *no){
+  if(no == Posicoes->nil) return Posicoes->nil;
+  if(no->dir != Posicoes->nil) return verificaDepoisDecida(Posicoes, no->dir);
+  return verificaDepoisSubida(Posicoes, no);
 }
 
 void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
   if (Carro == NULL) {
-    printf("\nVeiculo nao encontrado!\n");
+    printf("\n\tVeiculo nao encontrado!\n");
     return;
   }
   if(Carro->estado == A){
-    printf("\nCarro nao estacionado\n");
+    printf("\n\tCarro nao estacionado!\n");
     return;
   }
+
   NoRBT *x = buscaPosicao(Posicoes->nil, Posicoes->raiz, Carro->inicio);
-  NoRBT *antes = verificaAntes(x, Posicoes);
-  NoRBT *y = verificaDepois(x, Posicoes);
-  NoRBT *depois = verificaDepois(y, Posicoes);
-  int h = 0;
-  int g = 0; 
+  NoRBT *y = buscaPosicao(Posicoes->nil, Posicoes->raiz, (Carro->inicio + Carro->tamanho));
+  NoRBT *antes = verificaAntes(Posicoes, x);
+  NoRBT *depois = verificaDepois(Posicoes, y);
+
   NoRBT *VagaUm = Vagas->nil;
   NoRBT *VagaDois = Vagas->nil;
 
-  if(antes != Posicoes->nil){
-    h = x->posicao - antes->posicao;
-    VagaUm = buscaVaga(Vagas->nil, Vagas->raiz, h, antes->posicao);
+  if(antes == Posicoes->nil){
+    antes = x;
+  }else {
+    VagaUm = buscaVaga(Vagas->nil, Vagas->raiz, (x->posicao - antes->posicao), antes->posicao);
   }
-  if(depois != Posicoes->nil){
-    g = depois->posicao - y->posicao;
-    VagaDois = buscaVaga(Vagas->nil,Vagas->raiz, g, y->posicao);
+  if(depois == Posicoes->nil){
+    depois = y;
+  }else {
+    VagaDois = buscaVaga(Vagas->nil,Vagas->raiz, (depois->posicao - y->posicao), y->posicao);
   }
 
   if(VagaUm != Vagas->nil && VagaDois != Vagas->nil){
@@ -62,6 +85,7 @@ void removerCarro(NoH *Carro, ArvoreRBT *Posicoes, ArvoreRBT *Vagas){
   }else if(VagaDois != Vagas->nil && VagaUm == Vagas->nil) {
     removerVaga(Vagas, VagaDois->tamanhoID, VagaDois->posicao);
     inserirVaga(Vagas, x->posicao, (depois->posicao - x->posicao));
+
     x->tamanhoID = -1;
     removerPosicao(Posicoes, y->posicao);
   }else {

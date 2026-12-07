@@ -126,7 +126,9 @@ void inserirPosicao(ArvoreRBT *Posicoes, int posicao, int id) {
     }else if(z->posicao > x->posicao ) {
       x = x->dir;
     }else {
-
+      x->tamanhoID = id;
+      free(z);
+      return;
     }
   }
 

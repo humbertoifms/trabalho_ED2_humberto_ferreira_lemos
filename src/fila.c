@@ -60,7 +60,7 @@ void imprimirArvore(ArvoreRBT *Posicoes, NoRBT *raiz){
   if(x != Posicoes->nil){
     imprimirArvore(Posicoes, x->esq);
 
-    NoRBT *y = verificaDepois(x, Posicoes);
+    NoRBT *y = verificaDepois(Posicoes, x);
     if(x->tamanhoID == -1){
       printf("[livre %2.fm] ", ((float)(y->posicao - x->posicao))/100.0);
     }else if(x->tamanhoID == -2){

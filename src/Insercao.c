@@ -13,11 +13,12 @@ void inserirCarro(NoH *Carro, ArvoreRBT *Vagas, ArvoreRBT *Posicoes){
       int novaPosicao = x->posicao + Carro->tamanho;
       inserirPosicao(Posicoes, novaPosicao, -1);
       inserirVaga(Vagas, novaPosicao, (x->tamanhoID - (novaPosicao - x->posicao)));
-    }
+    } // if revisado
+
     NoRBT *y = buscaPosicao(Posicoes->nil, Posicoes->raiz, x->posicao);
     y->tamanhoID = Carro->id;
     Carro->inicio = y->posicao;
     Carro->estado = E;
     removerVaga(Vagas, x->tamanhoID, x->posicao);
-  }
+  } // revisado
 }

@@ -21,8 +21,8 @@ int verificaOpcoes(int cmc, int fim, int resposta) {
 
 int inicio() {
   int r;
-  do {
-    printf("\n\t==Bem vindo ao ESTACIONAMENTO FELIZ!==\n");
+  do {          
+    printf("\n\t==========Bem vindo ao ESTACIONAMENTO FELIZ!==========\n");
     printf("-O que voce deseja fazer hoje?\n");
     printf("\t1-Criar Estacionamento\n");
     printf("\t2-Sair\n");

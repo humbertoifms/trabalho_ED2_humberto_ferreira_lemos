@@ -15,7 +15,7 @@ clean:
 	@echo
 
 	@echo 
-	@echo "excluindo os arquivos executaveis para depuração"
+	@echo "excluindo os arquivos executaveis para depuracao"
 	rm -f ./debug/app_main
 	rm -f ./debug/app_main_completo
 	@echo
@@ -31,7 +31,7 @@ tads:
 	@echo
 
 exec:
-	@echo "compilando as aplicacoes e gerando os executáveis"
+	@echo "compilando as aplicacoes e gerando os executaveis"
 	gcc -Wall -Wextra -pedantic ./apps/app_main.c ./obj/* -I ./include/ -o ./bin/app_main 
 	@echo
 
@@ -39,12 +39,12 @@ run:
 	@./bin/app_main
  
  _debug_tads:
-	@echo "compilando a aplicoes e gerando o executável com opção de depuração"
+	@echo "compilando a aplicoes e gerando o executavel com opcao de depuracao"
 	gcc -Wall -Wextra -pedantic -g ./apps/app_main.c ./obj/* -I ./include/ -o ./debug/app_main
 	@echo
 
 _debug_all:
-	@echo "compilando a aplicacao e gerando o executável com opção de depuração completa"
+	@echo "compilando a aplicacao e gerando o executavel com opcao de depuracao completa"
 	gcc -Wall -Wextra -pedantic -g ./apps/app_main.c  ./src/* -I ./include/ -o ./debug/app_main_completo
 	@echo
 debug_tads:

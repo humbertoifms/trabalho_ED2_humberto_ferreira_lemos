@@ -32,11 +32,10 @@ int main() {
         NoH *carro;
         do{
           lerDadosChegada(&id, &tamanho);
-          carro = buscarHash(Hash, id);
-          if(carro != NULL) printf("\nO id que voce inseriu ja pertence a um carro! Insira um id valido\n");
+          carro = inserirHash(Hash, id, tamanho);
+          if(carro == NULL) printf("\nO id que voce inseriu ja pertence a um carro! Insira um id valido\n");
           if(tamanho > comprimentoVia) printf("\nO tamanho voce inseriu eh maior que a via! (%.2fm)\n", ((float)comprimentoVia)/100.0);
-        }while(carro != NULL || tamanho > comprimentoVia);
-        carro = inserirHash(Hash, id, tamanho);
+        }while(carro == NULL || tamanho > comprimentoVia);
         inserirCarro(carro, Vagas, Posicoes);
         break;
       }
